@@ -7,14 +7,16 @@ export default function Footer() {
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
-            <h3 className="text-lg font-semibold mb-4">About UMKM Showcase</h3>
+            <h3 className="text-lg font-semibold mb-4">Tentang Spot Kuliner UMKM Fokusku</h3>
             <p className="text-muted-foreground">
-              Discover and support local businesses across Indonesia. Our platform connects you with unique products and
-              services from talented entrepreneurs.
+            Temukan dan dukung para pedagang kaki lima lokal di UMKM Fokusku UMP.
+            Platform kami menghubungkan Anda dengan beragam kuliner autentik dan
+             produk unik dari para pelaku usaha yang penuh semangat di lingkugan Universitas
+              Muhammadiyah Purwokerto.
             </p>
           </div>
           <div>
-            <h3 className="text-lg font-semibold mb-4">Quick Links</h3>
+            <h3 className="text-lg font-semibold mb-4">Akses Cepat</h3>
             <ul className="space-y-2">
               <li>
                 <Link href="/" className="text-muted-foreground hover:text-primary transition-colors">
@@ -39,7 +41,7 @@ export default function Footer() {
             </ul>
           </div>
           <div>
-            <h3 className="text-lg font-semibold mb-4">Connect With Us</h3>
+            <h3 className="text-lg font-semibold mb-4">Mari terhubung dengan kami</h3>
             <div className="flex space-x-4">
               <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
                 <Facebook className="h-6 w-6" />
@@ -54,7 +56,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="mt-8 pt-8 border-t text-center text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} UMKM Showcase. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()}  Spot Kuliner UMKM Fokusku. All rights reserved.</p>
         </div>
       </div>
     </footer>

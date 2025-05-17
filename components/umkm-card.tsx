@@ -131,7 +131,7 @@ const UMKMCard: React.FC<UMKMCardProps> = ({
           </span>
         </div>
         <Link href={`/umkm/${id}`}>
-          <Button className="w-full">View Details</Button>
+          <Button className="w-full">Lihat detail selengkapnya</Button>
         </Link>
       </div>
     </motion.div>

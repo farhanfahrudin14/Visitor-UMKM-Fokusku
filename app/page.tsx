@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, useAnimation } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Search, Users } from "lucide-react";
+import { ArrowRight, Package, Search, Users, UtensilsCrossed } from "lucide-react";
 import UMKMCard from "@/components/umkm-card";
 import SearchFilter from "@/components/search-filter";
 import { Button } from "@/components/ui/button";
@@ -32,13 +32,13 @@ interface Category {
 const stats = [
   {
     icon: <Users className="w-6 h-6" />,
-    value: "1000+",
-    label: "Local Businesses",
+    value: "30+",
+    label: "Spot UMKM",
   },
   {
-    icon: <Search className="w-6 h-6" />,
-    value: "50k+",
-    label: "Monthly Searches",
+    icon: <UtensilsCrossed className="w-6 h-6" />,
+    value: "100+",
+    label: "Kuliner",
   },
 ];
 
@@ -206,15 +206,16 @@ export default function Home() {
         <div className="container mx-auto px-4 py-20">
           <div className="text-center mb-12">
             <h1 className="text-4xl lg:text-5xl font-bold mb-4">
-              Discover Indonesia's Hidden Gems
+            Temukan Puluhan Kuliner di UMKM Fokusku UMP
             </h1>
             <p className="text-xl mb-8">
-              Explore a world of unique products and services from local
-              artisans and entrepreneurs
+            Jelajahi beragam cita rasa khas dari para pedagang kaki lima di
+            Universitas Muhammadiyah Purwokerto. Nikmati produk dan layanan
+            kuliner unik hasil karya pelaku usaha lokal yang penuh semangat!
             </p>
             <Link href="/umkms">
               <Button size="lg" className="group">
-                Start Your Journey
+                Mulai Jelajahi Spot Kuliner
                 <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
               </Button>
             </Link>

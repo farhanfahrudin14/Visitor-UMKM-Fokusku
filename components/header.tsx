@@ -49,7 +49,7 @@ export default function Header() {
       <div className="container mx-auto px-4 py-4">
         <div className="flex justify-between items-center">
           <Link href="/" className="text-2xl font-bold text-primary">
-            UMKM Showcase
+            Spot Kuliner UMKM Fokusku
           </Link>
           <nav className="hidden md:flex space-x-1">
             {navItems.map((item) => (

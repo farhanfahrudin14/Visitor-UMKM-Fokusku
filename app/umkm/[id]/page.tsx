@@ -272,11 +272,11 @@ export default function UMKMDetailPage() {
 
         <Tabs defaultValue="products" className="mb-8">
           <TabsList>
-            <TabsTrigger value="products">Products</TabsTrigger>
-            <TabsTrigger value="location">Location</TabsTrigger>
+            <TabsTrigger value="products">Produk</TabsTrigger>
+            <TabsTrigger value="location">Lokasi</TabsTrigger>
           </TabsList>
           <TabsContent value="products">
-            <h2 className="text-2xl font-semibold mb-4">Featured Products</h2>
+            <h2 className="text-2xl font-semibold mb-4">Menu Produk</h2>
             {umkm.products && umkm.products.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {umkm.products.map((product) => (
@@ -296,7 +296,7 @@ export default function UMKMDetailPage() {
           </TabsContent>
 
           <TabsContent value="location">
-            <h2 className="text-2xl font-semibold mb-4">Location</h2>
+            <h2 className="text-2xl font-semibold mb-4">Lokasi</h2>
             <div className="w-full h-[450px] rounded-lg overflow-hidden">
               <iframe
                 src={extractMapSrc(umkm.location_url || "")}
@@ -310,17 +310,17 @@ export default function UMKMDetailPage() {
         </Tabs>
 
         <div className="bg-muted p-6 rounded-lg">
-          <h2 className="text-2xl font-semibold mb-4">About {umkm.name}</h2>
+          <h2 className="text-2xl font-semibold mb-4">Tentang {umkm.name}</h2>
           <p className="text-muted-foreground mb-4">
-            {umkm.name} is a proud member of the UMKM community, showcasing the
-            best of Indonesian craftsmanship. Our dedication to preserving
-            traditional techniques while embracing modern designs has made us a
-            favorite among locals and tourists alike.
+            {umkm.name} UMKM ini merupakan bagian dari UMKM Fokusku UMP, yang menampilkan 
+            beragam kuliner khas pedagang kaki lima. Melalui platform UMKM Fokusku UMP sebagai 
+            wadah bagi para pedagang kaki lima untuk terus berkembang dan memperkenalkan kuliner 
+            khas mereka ke lebih banyak orang.
           </p>
           <div className="flex items-center">
             <MapPin className="w-5 h-5 mr-2 text-primary" />
             <span>
-              Visit us to explore our full collection of handcrafted products!
+            Kunjungi kami untuk melihat koleksi lengkap produk kuliner kami!
             </span>
           </div>
         </div>

@@ -211,7 +211,7 @@ export default function UMKMsPage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-8">Explore UMKMs</h1>
+      <h1 className="text-3xl font-bold mb-8">Jelajahi Spot Kuliner UMKM</h1>
       <SearchFilter
         onSearch={handleSearch}
         onCategoryChange={handleCategoryChange}
