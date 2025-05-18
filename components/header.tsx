@@ -23,8 +23,8 @@ export default function Header() {
   const { favorites } = useFavorites();
   const isProduction = process.env.NEXT_PUBLIC_ENV === "production";
   const loginURL = isProduction
-    ? "https://seller.ahmakbar.site"
-    : "http://localhost:3001";
+    ? "https://seller-umkmmu.vercel.app"
+    : "https://seller-umkmmu.vercel.app";
 
   useEffect(() => {
     const handleScroll = () => {
