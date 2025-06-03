@@ -4,7 +4,12 @@ import { useState, useEffect, useRef } from "react";
 import { motion, useAnimation } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Package, Search, Users, UtensilsCrossed } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUp,
+  Users,
+  UtensilsCrossed,
+} from "lucide-react";
 import UMKMCard from "@/components/umkm-card";
 import SearchFilter from "@/components/search-filter";
 import { Button } from "@/components/ui/button";
@@ -17,143 +22,148 @@ interface UMKM {
   description: string;
   image: string;
   location: string;
-  location_url?: string; // Sesuai dengan API
+  location_url?: string;
   address: string;
   category: string;
   openingTime: string;
   closingTime: string;
 }
 
-interface Category {
-  id: string;
-  name: string;
-}
-
 const stats = [
   {
     icon: <Users className="w-6 h-6" />,
-    value: "30+",
+    value: 30,
     label: "Spot UMKM",
   },
   {
     icon: <UtensilsCrossed className="w-6 h-6" />,
-    value: "100+",
+    value: 100,
     label: "Kuliner",
   },
 ];
 
+function CountUpNumber({ target, duration = 2000 }: { target: number; duration?: number }) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    let start = 0;
+    const startTime = performance.now();
+
+    const step = (timestamp: number) => {
+      const progress = Math.min((timestamp - startTime) / duration, 1);
+      const easedProgress = 1 - Math.pow(1 - progress, 3); // easeOutCubic
+      const current = Math.round(easedProgress * target);
+      setCount(current);
+
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      }
+    };
+
+    requestAnimationFrame(step);
+  }, [target, duration]);
+
+  return <span>{count}+</span>;
+}
+
+function ScrollToTopButton() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const toggleVisibility = () => {
+      setVisible(window.scrollY > 300);
+    };
+    window.addEventListener("scroll", toggleVisibility);
+    return () => window.removeEventListener("scroll", toggleVisibility);
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  return visible ? (
+    <button
+      onClick={scrollToTop}
+      className="fixed bottom-6 right-6 z-50 p-3 rounded-full bg-white/90 text-primary hover:bg-primary hover:text-white active:bg-blue-600 border-2 border-blue-600 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_6px_24px_rgba(0,0,0,0.4)] transition duration-300 backdrop-blur-sm"
+    >
+      <ArrowUp className="w-5 h-5" />
+    </button>
+  ) : null;
+}
+
 export default function Home() {
-  const [categories, setCategories] = useState<Category[]>([]);
   const [umkms, setUmkms] = useState<UMKM[]>([]);
   const [filteredUMKMs, setFilteredUMKMs] = useState<UMKM[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/categories`
-        );
-        const data = await response.json();
-        setCategories(data);
-      } catch (error) {
-        console.error("Failed to fetch categories:", error);
-      }
-    };
+  const cleanImageUrl = (url: string) => {
+    if (!url) return "/placeholder.svg";
+    let cleanUrl = url
+      .replace(/\\/g, "")
+      .replace(/\/?storage\/+storage\//g, "/storage/")
+      .replace("localhost:8000storage", "localhost:8000/storage");
 
-    fetchCategories();
-  }, []);
+    if (!cleanUrl.includes("/storage/")) {
+      cleanUrl = cleanUrl.replace("/umkm_images/", "/storage/umkm_images/");
+    }
+
+    if (!cleanUrl.startsWith("http")) {
+      cleanUrl = `${process.env.NEXT_PUBLIC_API_BASE_URL}/${cleanUrl.replace(/^\/?/, "")}`;
+    }
+
+    return cleanUrl;
+  };
 
   useEffect(() => {
     const fetchUmkms = async () => {
       try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/umkms`
-        );
-        if (!response.ok) {
-          throw new Error("Failed to fetch");
-        }
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/umkms`);
         const data = await response.json();
 
         const processedData = data
-          .filter((umkm: any) => umkm.status === "Active") // ✅ Hanya tampilkan UMKM dengan status "Active"
+          .filter((umkm: any) => umkm.status === "Active")
           .map((umkm: any) => {
-            let imagesArray: string[] = [];
-            let selectedImage = "/placeholder.png"; // Default jika tidak ada gambar
+            let selectedImage = "/placeholder.png";
 
             if (umkm.images) {
               try {
-                const parsedImages = JSON.parse(umkm.images.replace(/\\/g, "")); // ✅ Fix parsing JSON
+                const parsedImages = JSON.parse(umkm.images.replace(/\\/g, ""));
                 if (Array.isArray(parsedImages) && parsedImages.length > 0) {
-                  imagesArray = parsedImages.map(cleanImageUrl);
                   selectedImage = cleanImageUrl(parsedImages[0]);
                 }
               } catch (error) {
-                console.error("❌ Error parsing images JSON:", error);
+                console.error("Error parsing images:", error);
               }
             }
 
-            console.log("✅ Fetched UMKM Image:", selectedImage); // 🔍 Debug hasil gambar
-
-            // ✅ Format jam agar tidak menampilkan ":00"
-            const formatTime = (time: string | null) =>
-              time ? time.slice(0, 5) : "Unknown";
+            const formatTime = (time: string | null) => (time ? time.slice(0, 5) : "Unknown");
 
             return {
               ...umkm,
               image: selectedImage,
-              openingTime: formatTime(umkm.open_time), // ✅ Format 24 jam tanpa detik
-              closingTime: formatTime(umkm.close_time), // ✅ Format 24 jam tanpa detik
+              openingTime: formatTime(umkm.open_time),
+              closingTime: formatTime(umkm.close_time),
             };
           });
 
         setUmkms(processedData);
         setFilteredUMKMs(processedData);
       } catch (error) {
-        console.error("❌ Failed to fetch UMKMs:", error);
+        console.error("Failed to fetch UMKMs:", error);
       }
     };
 
     fetchUmkms();
   }, []);
 
-  const cleanImageUrl = (url: string) => {
-    if (!url) return "/placeholder.svg";
-
-    let cleanUrl = url
-      .replace(/\\/g, "") // ✅ Hapus karakter backslash yang tidak perlu
-      .replace(/\/?storage\/+storage\//g, "/storage/") // ✅ Fix path storage dobel
-      .replace("localhost:8000storage", "localhost:8000/storage"); // ✅ Fix path aneh di localhost
-
-    // ✅ Pastikan ada `/storage/` jika tidak ada
-    if (!cleanUrl.includes("/storage/")) {
-      cleanUrl = cleanUrl.replace("/umkm_images/", "/storage/umkm_images/");
-    }
-
-    // ✅ Pastikan URL lengkap dengan http/https
-    if (!cleanUrl.startsWith("http")) {
-      cleanUrl = `${process.env.NEXT_PUBLIC_API_BASE_URL}/${cleanUrl.replace(
-        /^\/?/,
-        ""
-      )}`;
-    }
-
-    return cleanUrl;
-  };
-
-  /** ✅ Handle Search */
   const handleSearch = (query: string) => {
     setSearchQuery(query);
-
     const filtered = umkms.filter((umkm) => {
-      const name = umkm.name ? umkm.name.toLowerCase() : "";
-      const description = umkm.description
-        ? umkm.description.toLowerCase()
-        : "";
-      const address = umkm.address ? umkm.address.toLowerCase() : "";
-      const type = umkm.type ? umkm.type.toLowerCase() : "";
-
+      const name = umkm.name?.toLowerCase() || "";
+      const description = umkm.description?.toLowerCase() || "";
+      const address = umkm.address?.toLowerCase() || "";
+      const type = umkm.type?.toLowerCase() || "";
       return (
         name.includes(query.toLowerCase()) ||
         description.includes(query.toLowerCase()) ||
@@ -161,24 +171,17 @@ export default function Home() {
         type.includes(query.toLowerCase())
       );
     });
-
     setFilteredUMKMs(filtered);
   };
 
-  /** ✅ Handle Category Change */
   const handleCategoryChange = (category: string) => {
     setSelectedCategory(category);
-
-    if (category === "all") {
-      setFilteredUMKMs(umkms);
-    } else {
-      const filtered = umkms.filter((umkm) => umkm.type === category);
-      setFilteredUMKMs(filtered);
-    }
+    setFilteredUMKMs(category === "all" ? umkms : umkms.filter((umkm) => umkm.type === category));
   };
 
   const controls = useAnimation();
   const containerRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const animateCarousel = async () => {
       if (containerRef.current) {
@@ -206,12 +209,12 @@ export default function Home() {
         <div className="container mx-auto px-4 py-20">
           <div className="text-center mb-12">
             <h1 className="text-4xl lg:text-5xl font-bold mb-4">
-            Temukan Puluhan Kuliner di UMKM Fokusku UMP
+              Temukan Puluhan Kuliner di UMKM Fokusku UMP
             </h1>
             <p className="text-xl mb-8">
-            Jelajahi beragam cita rasa khas dari para pedagang kaki lima di
-            Universitas Muhammadiyah Purwokerto. Nikmati produk dan layanan
-            kuliner unik hasil karya pelaku usaha lokal yang penuh semangat!
+              Jelajahi beragam cita rasa khas dari para pedagang kaki lima di
+              Universitas Muhammadiyah Purwokerto. Nikmati produk dan layanan
+              kuliner unik hasil karya pelaku usaha lokal yang penuh semangat!
             </p>
             <Link href="/umkms">
               <Button size="lg" className="group">
@@ -226,11 +229,8 @@ export default function Home() {
               animate={controls}
               style={{ width: `${filteredUMKMs.length * 320 * 2}px` }}
             >
-              {filteredUMKMs.map((umkm: UMKM, index: number) => (
-                <Card
-                  key={`${umkm.id}-${index}`}
-                  className="w-[300px] flex-shrink-0"
-                >
+              {filteredUMKMs.map((umkm, index) => (
+                <Card key={`${umkm.id}-${index}`} className="w-[300px] flex-shrink-0">
                   <CardContent className="p-4">
                     <Image
                       src={cleanImageUrl(umkm.image) || "/placeholder.svg"}
@@ -238,8 +238,8 @@ export default function Home() {
                       width={280}
                       height={200}
                       className="rounded-lg mb-4 object-cover max-h-40"
-                      unoptimized={true} // ✅ Pastikan Next.js tidak mengubah URL
-                      loading="eager" // ✅ Pastikan gambar langsung dimuat
+                      unoptimized
+                      loading="eager"
                     />
                     <h3 className="text-lg font-semibold mb-2">{umkm.name}</h3>
                     <p className="text-sm text-muted-foreground mb-2 line-clamp-2">
@@ -256,6 +256,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+
       <section className="py-16 bg-secondary">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -270,23 +271,23 @@ export default function Home() {
                 <div className="bg-primary rounded-full p-4 mb-4 text-primary-foreground">
                   {stat.icon}
                 </div>
-                <h3 className="text-3xl font-bold mb-2">{stat.value}</h3>
+                <h3 className="text-3xl font-bold mb-2">
+                  <CountUpNumber target={stat.value} />
+                </h3>
                 <p className="text-muted-foreground">{stat.label}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
+
       <section className="relative bg-background overflow-hidden">
         <div className="container mx-auto px-4 py-20">
-          {/* ✅ Search & Filter */}
           <SearchFilter
             onSearch={handleSearch}
             onCategoryChange={handleCategoryChange}
-            categories={Array.from(new Set(umkms.map((umkm) => umkm.type)))} // Auto extract unique types
+            categories={Array.from(new Set(umkms.map((umkm) => umkm.type)))}
           />
-
-          {/* ✅ List UMKM */}
           <motion.div
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
             initial={{ opacity: 0 }}
@@ -306,6 +307,8 @@ export default function Home() {
           </motion.div>
         </div>
       </section>
+
+      <ScrollToTopButton />
     </div>
   );
 }

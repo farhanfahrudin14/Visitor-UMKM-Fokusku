@@ -1,19 +1,19 @@
-import "./globals.css"
-import Header from "@/components/header"
-import Footer from "@/components/footer"
-import { ThemeProvider } from "@/components/theme-provider"
-import { FavoritesProvider } from "@/lib/favorites-context"
-import type React from "react"
+import "./globals.css";
+import Header from "@/components/header";
+import Footer from "@/components/footer";
+import { ThemeProvider } from "@/components/theme-provider";
+import { FavoritesProvider } from "@/lib/favorites-context";
+import type React from "react";
 
 export const metadata = {
-  title: "UMKM Showcase",
+  title: "UMKM Fokusku",
   description: "Discover amazing local businesses and their unique products",
-}
+};
 
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
@@ -27,6 +27,5 @@ export default function RootLayout({
         </ThemeProvider>
       </body>
     </html>
-  )
+  );
 }
-

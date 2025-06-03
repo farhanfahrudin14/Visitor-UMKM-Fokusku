@@ -9,9 +9,9 @@ export default function FavoritesPage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-8">Your Favorite UMKMs</h1>
+      <h1 className="text-3xl font-bold mb-8">UMKM Favorit Anda</h1>
       {favorites.length === 0 ? (
-        <p className="text-center text-muted-foreground">You haven't added any UMKMs to your favorites yet.</p>
+        <p className="text-center text-muted-foreground">Anda belum menambahkan UMKM mana pun ke favorit Anda.</p>
       ) : (
         <motion.div
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { ArrowUp } from "lucide-react"; // ⬅️ pastikan sudah diinstall
 import UMKMCard from "@/components/umkm-card";
 import SearchFilter from "@/components/search-filter";
 
@@ -112,6 +113,7 @@ export default function UMKMsPage() {
   const [umkms, setUmkms] = useState<UMKM[]>([]);
   const [filteredUMKMs, setFilteredUMKMs] = useState<UMKM[]>([]);
   const [categories, setCategories] = useState<string[]>(["All"]);
+  const [showButton, setShowButton] = useState(false); // ⬅️ untuk scroll button
 
   useEffect(() => {
     const fetchUMKMs = async () => {
@@ -123,9 +125,8 @@ export default function UMKMsPage() {
 
         const data = await response.json();
 
-        // Proses parsing images dan kategori
         const processedData = data
-          .filter((umkm: any) => umkm.status === "Active") // ✅ Hanya tampilkan UMKM dengan status "Active"
+          .filter((umkm: any) => umkm.status === "Active")
           .map((umkm: Record<string, unknown>) => {
             let imagesArray: string[] = [];
             let selectedImage: string = "/placeholder.png";
@@ -135,31 +136,28 @@ export default function UMKMsPage() {
                 const parsedImages = JSON.parse(umkm.images as string);
                 if (Array.isArray(parsedImages) && parsedImages.length > 0) {
                   imagesArray = parsedImages;
-                  selectedImage = `${
-                    process.env.NEXT_PUBLIC_API_BASE_URL
-                  }/storage/${String(imagesArray[0])}`;
+                  selectedImage = `${process.env.NEXT_PUBLIC_API_BASE_URL
+                    }/storage/${String(imagesArray[0])}`;
                 }
               } catch (error) {
                 console.error("Error parsing images JSON:", error);
               }
             }
 
-            // ✅ Format open/close time agar tidak menampilkan ":00"
             const formatTime = (time: string | null) =>
               time ? time.slice(0, 5) : "Unknown";
 
             return {
               ...umkm,
               image: selectedImage,
-              openingTime: formatTime(umkm.open_time as string | null), // ✅ Paksa sebagai string | null
-              closingTime: formatTime(umkm.close_time as string | null), // ✅ Paksa sebagai string | null
+              openingTime: formatTime(umkm.open_time as string | null),
+              closingTime: formatTime(umkm.close_time as string | null),
             };
           });
 
         setUmkms(processedData);
         setFilteredUMKMs(processedData);
 
-        // Extract kategori unik dari data UMKM
         const uniqueCategories = Array.from(
           new Set(processedData.map((umkm: UMKM) => umkm.type))
         );
@@ -176,6 +174,15 @@ export default function UMKMsPage() {
     };
 
     fetchUMKMs();
+
+    // ⬇️ Tampilkan tombol ketika scroll lebih dari 300px
+    const handleScroll = () => {
+      if (window.scrollY > 300) setShowButton(true);
+      else setShowButton(false);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const handleSearch = (query: string) => {
@@ -209,6 +216,10 @@ export default function UMKMsPage() {
     }
   };
 
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
     <div className="container mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold mb-8">Jelajahi Spot Kuliner UMKM</h1>
@@ -234,6 +245,15 @@ export default function UMKMsPage() {
           </motion.div>
         ))}
       </motion.div>
+
+      {/* Scroll To Top Button */}
+      {showButton && (
+        <button
+          onClick={scrollToTop}
+          className="fixed bottom-6 right-6 z-50 p-3 rounded-full bg-white/70 text-primary hover:bg-primary hover:text-white active:bg-blue-600 border-2 border-blue-600 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_6px_24px_rgba(0,0,0,0.4)] transition duration-300 backdrop-blur-sm">
+          <ArrowUp className="w-5 h-5" />
+        </button>
+      )}
     </div>
   );
 }
