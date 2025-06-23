@@ -13,6 +13,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useFavorites } from "@/lib/favorites-context";
 import { useRouter } from "next/navigation"; // ✅ Import useRouter
+import ReviewForm from './ReviewForm';
+import ReviewList from './ReviewList';
+
 
 interface Product {
   id: number;
@@ -52,11 +55,13 @@ interface Category {
 export default function UMKMDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter(); // ✅ Inisialisasi router
+  
 
   if (!params?.id) {
     return <div>Error: Invalid ID</div>; // Bisa ganti dengan UI khusus
   }
 
+  const [refreshReview, setRefreshReview] = useState(false);
   // Mock data - di real aplikasi ini bisa diganti dengan fetch dari API
   const [umkm, setUMKM] = useState<UMKM | null>(null);
 
@@ -194,7 +199,10 @@ export default function UMKMDetailPage() {
     const match = iframeString.match(/src="([^"]+)"/);
     return match ? match[1] : "";
   };
-
+// Handler saat form review berhasil dikirim
+const handleReviewSubmitted = () => {
+  setRefreshReview((prev) => !prev); // toggle untuk trigger useEffect di ReviewList
+};
   const handleFavoriteToggle = () => {
     if (isFavorited) {
       removeFavorite(String(umkm.id)); // ✅ Pastikan ID bertipe string
@@ -276,25 +284,28 @@ export default function UMKMDetailPage() {
             <TabsTrigger value="location">Lokasi</TabsTrigger>
           </TabsList>
           <TabsContent value="products">
-            <h2 className="text-2xl font-semibold mb-4">Menu Produk</h2>
-            {umkm.products && umkm.products.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {umkm.products.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    id={product.id.toString()}
-                    name={product.name}
-                    description={product.description}
-                    image={product.image}
-                    price={parseFloat(product.price)}
-                  />
-                ))}
-              </div>
-            ) : (
-              <p className="text-muted-foreground">No products available.</p>
-            )}
-          </TabsContent>
-
+  <h2 className="text-2xl font-semibold mb-4">Menu Produk</h2>
+  {umkm.products && umkm.products.length > 0 ? (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {umkm.products.map((product) => (
+        <div
+          key={product.id}
+          className="space-y-4 border p-4 rounded-lg shadow-sm bg-white"
+        >
+          <ProductCard
+            id={product.id.toString()}
+            name={product.name}
+            description={product.description}
+            image={product.image}
+            price={parseFloat(product.price)}
+          />
+        </div>
+      ))}
+    </div>
+  ) : (
+    <p className="text-muted-foreground">No products available.</p>
+  )}
+</TabsContent>
           <TabsContent value="location">
             <h2 className="text-2xl font-semibold mb-4">Lokasi</h2>
             <div className="w-full h-[450px] rounded-lg overflow-hidden">
@@ -309,6 +320,13 @@ export default function UMKMDetailPage() {
           </TabsContent>
         </Tabs>
 
+<div className="col-span-full mt-10">
+  <h3 className="text-2xl font-semibold mb-4">Ulasan Pengunjung</h3>
+  <ReviewForm umkmId={umkm.id} onReviewSubmitted={handleReviewSubmitted} />
+  <ReviewList umkmId={umkm.id} refreshFlag={refreshReview} />
+</div>
+
+
         <div className="bg-muted p-6 rounded-lg">
           <h2 className="text-2xl font-semibold mb-4">Tentang {umkm.name}</h2>
           <p className="text-muted-foreground mb-4">
@@ -320,7 +338,7 @@ export default function UMKMDetailPage() {
           <div className="flex items-center">
             <MapPin className="w-5 h-5 mr-2 text-primary" />
             <span>
-            Kunjungi kami untuk melihat koleksi lengkap produk kuliner kami!
+            Kunjungi kami untuk melihat koleksi lengkap produk UMKM kami!
             </span>
           </div>
         </div>
