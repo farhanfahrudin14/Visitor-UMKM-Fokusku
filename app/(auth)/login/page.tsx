@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
+import toast from "react-hot-toast";
 
 interface LoginFormData {
   email: string;
@@ -52,11 +53,18 @@ export default function LoginBuyerPage() {
         throw new Error(result.message || "Login gagal. Coba lagi.");
       }
 
-      localStorage.setItem("token", result.token);
+      // Simpan token dan data buyer
       Cookies.set("token", result.token, { expires: 7 });
       localStorage.setItem("buyer", JSON.stringify(result.buyer));
 
-      router.push("/dashboard");
+      // Trigger event global supaya Header langsung update
+      window.dispatchEvent(new Event("buyer:login"));
+
+      // Tampilkan notifikasi sukses
+      toast.success(`Berhasil login! Hai, ${result.buyer.name}!`);
+
+      // Redirect ke halaman utama
+      router.push("/");
     } catch (error: any) {
       setErrorMessage(error.message);
     } finally {
