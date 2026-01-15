@@ -21,16 +21,14 @@ export default function Header() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const pathname = usePathname();
   const { favorites } = useFavorites();
-  const isProduction = process.env.NEXT_PUBLIC_ENV === "production";
-  const loginURL = isProduction
-    ? "https://seller-umkmmu.vercel.app"
-    : "https://seller-umkmmu.vercel.app";
+
+  // URL login pembeli lokal
+  const loginURL = "/login";
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
     };
-
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -91,8 +89,9 @@ export default function Header() {
                 )}
               </Button>
             </Link>
+            {/* Tombol Login Pembeli */}
             <Link href={loginURL}>
-              <Button variant="default">Login UMKM</Button>
+              <Button variant="default">Login</Button>
             </Link>
           </div>
           <Button
@@ -152,9 +151,10 @@ export default function Header() {
                     )}
                   </Button>
                 </Link>
+                {/* Tombol Login Pembeli di mobile */}
                 <Link href={loginURL} onClick={() => setIsOpen(false)}>
                   <Button variant="outline" className="w-full">
-                    Login UMKM
+                    Login
                   </Button>
                 </Link>
               </div>
