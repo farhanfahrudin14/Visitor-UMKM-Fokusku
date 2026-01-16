@@ -1,48 +1,49 @@
-"use client"
+"use client";
 
-import { ShoppingCart } from "lucide-react"
-import { useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
-import Link from "next/link"
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ShoppingCart } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 export default function CartIcon() {
-  const [count, setCount] = useState(0)
+  const [count, setCount] = useState(0);
 
-  const getCartCount = () => {
-    const cart = JSON.parse(localStorage.getItem("cart") || "[]")
-    const total = cart.reduce(
+  const updateCount = () => {
+    const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+    const totalQty = cart.reduce(
       (sum: number, item: any) => sum + item.qty,
       0
-    )
-    setCount(total)
-  }
+    );
+    setCount(totalQty);
+  };
 
   useEffect(() => {
-    getCartCount()
+    // load pertama
+    updateCount();
 
-    // listen update dari ProductCard
-    window.addEventListener("cart:updated", getCartCount)
+    // listen event cart berubah
+    window.addEventListener("cart:updated", updateCount);
+
     return () => {
-      window.removeEventListener("cart:updated", getCartCount)
-    }
-  }, [])
+      window.removeEventListener("cart:updated", updateCount);
+    };
+  }, []);
 
   return (
     <Link href="/cart">
       <Button variant="ghost" size="icon" className="relative">
-        <ShoppingCart className="w-6 h-6" />
+        <ShoppingCart className="h-5 w-5" />
 
         {count > 0 && (
-          <span className="
-            absolute -top-1 -right-1
-            bg-red-500 text-white text-xs
-            w-5 h-5 rounded-full
-            flex items-center justify-center
-          ">
+          <Badge
+            variant="destructive"
+            className="absolute -top-2 -right-2 px-1 min-w-[1.25rem] h-5 flex items-center justify-center"
+          >
             {count}
-          </span>
+          </Badge>
         )}
       </Button>
     </Link>
-  )
+  );
 }

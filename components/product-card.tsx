@@ -1,18 +1,18 @@
-"use client"
-import { useState } from "react"
-import { motion } from "framer-motion"
-import Image from "next/image"
-import { Button } from "@/components/ui/button"
-import ImageModal from "@/components/image-modal"
-import Cookies from "js-cookie"
-import toast from "react-hot-toast"
+"use client";
+import { useState } from "react";
+import { motion } from "framer-motion";
+import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import ImageModal from "@/components/image-modal";
+import Cookies from "js-cookie";
+import toast from "react-hot-toast";
 
 interface ProductCardProps {
-  id: string
-  name: string
-  description: string
-  image: string
-  price: number
+  id: string;
+  name: string;
+  description: string;
+  image: string;
+  price: number;
 }
 
 export default function ProductCard({
@@ -22,62 +22,60 @@ export default function ProductCard({
   image,
   price,
 }: ProductCardProps) {
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  const [modalImage, setModalImage] = useState("")
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalImage, setModalImage] = useState("");
+  const [qty, setQty] = useState(1); // ✅ JUMLAH PORSI
 
   const openModal = () => {
-    setModalImage(image)
-    setIsModalOpen(true)
-  }
+    setModalImage(image);
+    setIsModalOpen(true);
+  };
 
-  const formatRupiah = (value: number) => {
-    return new Intl.NumberFormat("id-ID", {
+  const formatRupiah = (value: number) =>
+    new Intl.NumberFormat("id-ID", {
       style: "currency",
       currency: "IDR",
       minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(value)
-  }
+    }).format(value);
 
-  // ✅ LOGIC TAMBAH KE KERANJANG
+  // ✅ TAMBAH KE KERANJANG DENGAN QTY
   const handleAddToCart = () => {
-    const token = Cookies.get("token")
-    const buyer = localStorage.getItem("buyer")
+    const token = Cookies.get("token");
+    const buyer = localStorage.getItem("buyer");
 
     if (!token || !buyer) {
-      toast.error("Silakan login terlebih dahulu")
-      return
+      toast.error("Silakan login terlebih dahulu");
+      return;
     }
 
-    const cart = JSON.parse(localStorage.getItem("cart") || "[]")
+    const cart = JSON.parse(localStorage.getItem("cart") || "[]");
 
-    const existing = cart.find((item: any) => item.id === id)
+    const existing = cart.find((item: any) => item.id === id);
 
     if (existing) {
-      existing.qty += 1
+      existing.qty += qty;
     } else {
       cart.push({
         id,
         name,
         price,
         image,
-        qty: 1,
-      })
+        qty,
+      });
     }
 
-    localStorage.setItem("cart", JSON.stringify(cart))
-    toast.success("Produk ditambahkan ke keranjang")
+    localStorage.setItem("cart", JSON.stringify(cart));
+    toast.success(`Ditambahkan ${qty} item ke keranjang`);
 
-    // trigger update badge cart (opsional)
-    window.dispatchEvent(new Event("cart:updated"))
-  }
+    setQty(1); // reset
+    window.dispatchEvent(new Event("cart:updated"));
+  };
 
   return (
     <>
       <motion.div
-        className="bg-card text-card-foreground rounded-lg overflow-hidden shadow-lg"
+        className="bg-card rounded-lg overflow-hidden shadow-lg"
         whileHover={{ scale: 1.03 }}
-        whileTap={{ scale: 0.98 }}
       >
         <div className="relative">
           <Image
@@ -89,29 +87,35 @@ export default function ProductCard({
             onClick={openModal}
             unoptimized
           />
-
-          <div className="absolute inset-0 bg-black/0 hover:bg-black/10 transition flex items-center justify-center">
-            <Button
-              variant="secondary"
-              size="sm"
-              className="opacity-0 hover:opacity-100 transition"
-              onClick={openModal}
-            >
-              View Image
-            </Button>
-          </div>
         </div>
 
         <div className="p-4 flex flex-col">
-          <h3 className="text-lg font-semibold mb-2">{name}</h3>
+          <h3 className="text-lg font-semibold mb-1">{name}</h3>
           <p className="text-muted-foreground mb-3 line-clamp-2">
             {description}
           </p>
 
-          <div className="flex items-center justify-between mt-auto">
-            <span className="text-xl font-bold">
-              {formatRupiah(price)}
-            </span>
+          <span className="text-xl font-bold mb-3">
+            {formatRupiah(price)}
+          </span>
+
+          {/* ✅ QTY + BUTTON */}
+          <div className="flex items-center gap-2 mt-auto">
+            <div className="flex items-center border rounded">
+              <button
+                className="px-3 py-1 text-lg"
+                onClick={() => setQty((q) => Math.max(1, q - 1))}
+              >
+                −
+              </button>
+              <span className="px-3">{qty}</span>
+              <button
+                className="px-3 py-1 text-lg"
+                onClick={() => setQty((q) => q + 1)}
+              >
+                +
+              </button>
+            </div>
 
             <Button size="sm" onClick={handleAddToCart}>
               + Keranjang
@@ -120,7 +124,6 @@ export default function ProductCard({
         </div>
       </motion.div>
 
-      {/* MODAL */}
       <ImageModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -128,5 +131,5 @@ export default function ProductCard({
         imageAlt={name}
       />
     </>
-  )
+  );
 }
