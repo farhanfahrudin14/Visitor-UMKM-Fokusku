@@ -35,6 +35,28 @@ export default function LoginBuyerPage() {
     setErrorMessage("");
 
     try {
+      // ===============================
+      // 1️⃣ DATA DUMMY LOGIN (HAPUS ATAU COMMENT INI KALAU API SUDAH ADA)
+      // ===============================
+      
+      const dummyBuyer = {
+        name: "Farhan Fakhrudin",
+        email: data.email,
+        phone: "08123456789",
+        token: "dummy-token-123",
+      };
+      localStorage.setItem("buyer", JSON.stringify(dummyBuyer));
+      Cookies.set("token", dummyBuyer.token, { expires: 7 });
+      window.dispatchEvent(new Event("buyer:login")); // supaya header update
+      toast.success(`Berhasil login! Hai, ${dummyBuyer.name}!`);
+      router.push("/");
+      setIsLoading(false);
+      return;
+      
+
+      // ===============================
+      // 2️⃣ LOGIN PAKAI API (UNCOMMENT INI KALAU API SUDAH ADA)
+      // ===============================
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/buyer/login`,
         {
@@ -56,15 +78,10 @@ export default function LoginBuyerPage() {
       // Simpan token dan data buyer
       Cookies.set("token", result.token, { expires: 7 });
       localStorage.setItem("buyer", JSON.stringify(result.buyer));
-
-      // Trigger event global supaya Header langsung update
-      window.dispatchEvent(new Event("buyer:login"));
-
-      // Tampilkan notifikasi sukses
+      window.dispatchEvent(new Event("buyer:login")); // supaya header update
       toast.success(`Berhasil login! Hai, ${result.buyer.name}!`);
 
-      // Redirect ke halaman utama
-      router.push("/");
+      router.push("/"); // redirect ke dashboard
     } catch (error: any) {
       setErrorMessage(error.message);
     } finally {
@@ -83,9 +100,7 @@ export default function LoginBuyerPage() {
         </CardHeader>
         <CardContent>
           {errorMessage && (
-            <p className="text-sm text-red-500 text-center mb-2">
-              {errorMessage}
-            </p>
+            <p className="text-sm text-red-500 text-center mb-2">{errorMessage}</p>
           )}
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div>
@@ -120,10 +135,7 @@ export default function LoginBuyerPage() {
             </div>
 
             <div className="text-right">
-              <Link
-                href="/forgot-password"
-                className="text-sm text-blue-600 hover:underline"
-              >
+              <Link href="/forgot-password" className="text-sm text-blue-600 hover:underline">
                 Lupa Password?
               </Link>
             </div>

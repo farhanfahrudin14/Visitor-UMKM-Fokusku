@@ -1,16 +1,18 @@
-"use client";
-import { useState } from "react";
-import { motion } from "framer-motion";
-import Image from "next/image";
-import { Button } from "@/components/ui/button";
-import ImageModal from "@/components/image-modal";
+"use client"
+import { useState } from "react"
+import { motion } from "framer-motion"
+import Image from "next/image"
+import { Button } from "@/components/ui/button"
+import ImageModal from "@/components/image-modal"
+import Cookies from "js-cookie"
+import toast from "react-hot-toast"
 
 interface ProductCardProps {
-  id: string;
-  name: string;
-  description: string;
-  image: string;
-  price: number;
+  id: string
+  name: string
+  description: string
+  image: string
+  price: number
 }
 
 export default function ProductCard({
@@ -20,14 +22,13 @@ export default function ProductCard({
   image,
   price,
 }: ProductCardProps) {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [modalImage, setModalImage] = useState("");
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [modalImage, setModalImage] = useState("")
 
   const openModal = () => {
-    console.log("✅ Opening modal with image:", image); // 🔍 Debug URL sebelum dikirim ke modal
-    setModalImage(image);
-    setIsModalOpen(true);
-  };
+    setModalImage(image)
+    setIsModalOpen(true)
+  }
 
   const formatRupiah = (value: number) => {
     return new Intl.NumberFormat("id-ID", {
@@ -35,8 +36,41 @@ export default function ProductCard({
       currency: "IDR",
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
-    }).format(value);
-  };
+    }).format(value)
+  }
+
+  // ✅ LOGIC TAMBAH KE KERANJANG
+  const handleAddToCart = () => {
+    const token = Cookies.get("token")
+    const buyer = localStorage.getItem("buyer")
+
+    if (!token || !buyer) {
+      toast.error("Silakan login terlebih dahulu")
+      return
+    }
+
+    const cart = JSON.parse(localStorage.getItem("cart") || "[]")
+
+    const existing = cart.find((item: any) => item.id === id)
+
+    if (existing) {
+      existing.qty += 1
+    } else {
+      cart.push({
+        id,
+        name,
+        price,
+        image,
+        qty: 1,
+      })
+    }
+
+    localStorage.setItem("cart", JSON.stringify(cart))
+    toast.success("Produk ditambahkan ke keranjang")
+
+    // trigger update badge cart (opsional)
+    window.dispatchEvent(new Event("cart:updated"))
+  }
 
   return (
     <>
@@ -53,31 +87,40 @@ export default function ProductCard({
             height={200}
             className="w-full h-48 object-cover cursor-pointer"
             onClick={openModal}
-            unoptimized // ✅ Hindari `_next/image` agar URL tidak berubah
+            unoptimized
           />
-          <div className="absolute inset-0 bg-black bg-opacity-0 hover:bg-opacity-10 transition-opacity duration-300 flex items-center justify-center">
+
+          <div className="absolute inset-0 bg-black/0 hover:bg-black/10 transition flex items-center justify-center">
             <Button
               variant="secondary"
               size="sm"
-              className="opacity-0 hover:opacity-100 transition-opacity duration-300"
+              className="opacity-0 hover:opacity-100 transition"
               onClick={openModal}
             >
               View Image
             </Button>
           </div>
         </div>
-        <div className="p-4">
+
+        <div className="p-4 flex flex-col">
           <h3 className="text-lg font-semibold mb-2">{name}</h3>
-          <p className="text-muted-foreground mb-2 line-clamp-2">
+          <p className="text-muted-foreground mb-3 line-clamp-2">
             {description}
           </p>
-          <div className="flex justify-between items-center mb-4">
-            <span className="text-xl font-bold">{formatRupiah(price)}</span>
+
+          <div className="flex items-center justify-between mt-auto">
+            <span className="text-xl font-bold">
+              {formatRupiah(price)}
+            </span>
+
+            <Button size="sm" onClick={handleAddToCart}>
+              + Keranjang
+            </Button>
           </div>
         </div>
       </motion.div>
 
-      {/* ✅ Modal Image */}
+      {/* MODAL */}
       <ImageModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -85,5 +128,5 @@ export default function ProductCard({
         imageAlt={name}
       />
     </>
-  );
+  )
 }

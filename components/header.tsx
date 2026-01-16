@@ -11,6 +11,8 @@ import SearchPopup from "./search-popup";
 import { useFavorites } from "@/lib/favorites-context";
 import Cookies from "js-cookie";
 import toast, { Toaster } from "react-hot-toast";
+import CartIcon from "@/components/cart-icon";
+
 
 const navItems = [
   { name: "Home", href: "/" },
@@ -108,34 +110,38 @@ export default function Header() {
             ))}
           </nav>
 
-          <div className="hidden md:flex items-center space-x-4 relative">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setIsSearchOpen(true)}
-              aria-label="Search"
-            >
-              <Search className="h-5 w-5" />
-            </Button>
+         <div className="hidden md:flex items-center space-x-4 relative">
+  <Button
+    variant="ghost"
+    size="icon"
+    onClick={() => setIsSearchOpen(true)}
+    aria-label="Search"
+  >
+    <Search className="h-5 w-5" />
+  </Button>
 
-            <Link href="/favorites">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="relative"
-                aria-label="Favorites"
-              >
-                <Heart className="h-5 w-5" />
-                {favorites.length > 0 && (
-                  <Badge
-                    className="absolute -top-2 -right-2 px-1 min-w-[1.25rem] h-5 flex items-center justify-center"
-                    variant="destructive"
-                  >
-                    {favorites.length}
-                  </Badge>
-                )}
-              </Button>
-            </Link>
+  {/* FAVORITES */}
+  <Link href="/favorites">
+    <Button
+      variant="ghost"
+      size="icon"
+      className="relative"
+      aria-label="Favorites"
+    >
+      <Heart className="h-5 w-5" />
+      {favorites.length > 0 && (
+        <Badge
+          className="absolute -top-2 -right-2 px-1 min-w-[1.25rem] h-5 flex items-center justify-center"
+          variant="destructive"
+        >
+          {favorites.length}
+        </Badge>
+      )}
+    </Button>
+  </Link>
+
+  {/* 🛒 CART ICON */}
+  <CartIcon />
 
             {buyer ? (
               <div className="relative" ref={dropdownRef}>
@@ -236,6 +242,13 @@ export default function Header() {
                     )}
                   </Button>
                 </Link>
+
+                <Link href="/cart" onClick={() => setIsOpen(false)}>
+  <Button variant="outline" className="w-full flex items-center justify-center">
+    🛒 Keranjang
+  </Button>
+</Link>
+
 
                 {buyer ? (
                   <div className="flex flex-col space-y-2">
